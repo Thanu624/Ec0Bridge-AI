@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoBridge AI | Community Resource Exchange</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><div class="brand">🌱 EcoBridge <span>AI</span></div><p>Share what you have. Find what you need. Reduce waste.</p></header>
+<main>
+  <section class="hero"><div><p class="eyebrow">SMART COMMUNITY RESOURCE EXCHANGE</p><h1>Give useful things<br> a second life.</h1><p>Connect people who have extra resources with people who need them.</p></div><div class="hero-icon">♻️</div></section>
+  {% with messages = get_flashed_messages() %}{% if messages %}<div class="notice">{% for message in messages %}{{ message }}{% endfor %}</div>{% endif %}{% endwith %}
+  <section class="stats">
+    <div class="stat"><strong>{{ donation_count }}</strong><span>Donations</span></div>
+    <div class="stat"><strong>{{ request_count }}</strong><span>Requests</span></div>
+    <div class="stat"><strong>{{ matches|length }}</strong><span>Suggested matches</span></div>
+  </section>
+  <section class="forms">
+    <div class="panel"><h2>🎁 Donate a resource</h2><form action="/donate" method="post">
+      <label>Item name<input name="item_name" placeholder="e.g. Engineering books" required></label>
+      <label>Category<select name="category"><option>Books</option><option>Clothes</option><option>Stationery</option><option>Food</option><option>Household</option><option>Other</option></select></label>
+      <label>Location<input name="location" placeholder="e.g. Nellore" required></label>
+      <label>Quantity<input name="quantity" type="number" min="1" value="1" required></label>
+      <label>Description<textarea name="description" placeholder="Condition or other details"></textarea></label>
+      <button>Submit donation</button></form></div>
+    <div class="panel"><h2>🙋 Request a resource</h2><form action="/request" method="post">
+      <label>What do you need?<input name="item_name" placeholder="e.g. Engineering books" required></label>
+      <label>Category<select name="category"><option>Books</option><option>Clothes</option><option>Stationery</option><option>Food</option><option>Household</option><option>Other</option></select></label>
+      <label>Location<input name="location" placeholder="e.g. Nellore" required></label>
+      <label>Quantity<input name="quantity" type="number" min="1" value="1" required></label>
+      <label>Urgency<select name="urgency"><option>Normal</option><option>High</option><option>Very high</option></select></label>
+      <button>Submit request</button></form></div>
+  </section>
+  <section class="panel"><h2>✨ Smart match suggestions</h2>
+    {% if matches %}<div class="cards">{% for m in matches %}<article class="match"><b>{{ m.item.item_name }}</b><p>Requested: {{ m.request.item_name }}</p><p>Location: {{ m.item.location }} · Category: {{ m.item.category }}</p><strong>{{ m.score }}% match score</strong></article>{% endfor %}</div>
+    {% else %}<p class="muted">No matches yet. Add donations and requests in the same category to see suggestions.</p>{% endif %}
+  </section>
+  <section class="two">
+    <div class="panel"><h2>Recent donations</h2>{% for item in donations %}<p class="entry"><b>{{ item.item_name }}</b> · {{ item.category }} · {{ item.location }} <span>Qty: {{ item.quantity }}</span></p>{% else %}<p class="muted">No donations yet.</p>{% endfor %}</div>
+    <div class="panel"><h2>Recent requests</h2>{% for item in requests %}<p class="entry"><b>{{ item.item_name }}</b> · {{ item.category }} · {{ item.location }} <span>{{ item.urgency }}</span></p>{% else %}<p class="muted">No requests yet.</p>{% endfor %}</div>
+  </section>
+  <form action="/clear-demo" method="post" class="clear" onsubmit="return confirm('Clear all demo records?')"><button class="secondary">Clear demo records</button></form>
+</main><footer>EcoBridge AI · A student prototype for sustainable communities</footer>
+</body></html>
